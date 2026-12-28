@@ -141,3 +141,10 @@ body {
         font-size: 29px;
     }
 }
+
+#display {
+    caret-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+}
