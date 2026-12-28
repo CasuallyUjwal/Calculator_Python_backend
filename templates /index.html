@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Calculator</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <main class="calculator">
+
+        <form method="POST" action="/" id="calculator-form">
+
+            <div class="display">
+
+                <div class="history" id="history">
+                    {{ expression if result is not none else "" }}
+                </div>
+
+                <input
+                    type="text"
+                    name="expression"
+                    id="expression"
+                    class="screen"
+                    value="{{ expression if result is none else '' }}"
+                    placeholder="0"
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-label="Calculator display"
+                    required
+                >
+
+                {% if result is not none %}
+                    <div class="answer" id="answer">
+                        {{ result }}
+                    </div>
+                {% else %}
+                    <div class="answer" id="answer">0</div>
+                {% endif %}
+
+            </div>
+
+            <div class="keypad">
+
+                <button type="button" class="key utility" data-action="clear">AC</button>
+                <button type="button" class="key utility" data-action="sign">+/-</button>
+                <button type="button" class="key utility" data-action="percent">%</button>
+                <button type="button" class="key operator" data-value="÷">÷</button>
+
+                <button type="button" class="key number" data-value="7">7</button>
+                <button type="button" class="key number" data-value="8">8</button>
+                <button type="button" class="key number" data-value="9">9</button>
+                <button type="button" class="key operator" data-value="x">×</button>
+
+                <button type="button" class="key number" data-value="4">4</button>
+                <button type="button" class="key number" data-value="5">5</button>
+                <button type="button" class="key number" data-value="6">6</button>
+                <button type="button" class="key operator" data-value="-">−</button>
+
+                <button type="button" class="key number" data-value="1">1</button>
+                <button type="button" class="key number" data-value="2">2</button>
+                <button type="button" class="key number" data-value="3">3</button>
+                <button type="button" class="key operator" data-value="+">+</button>
+
+                <button type="button" class="key utility" data-action="backspace">⌫</button>
+                <button type="button" class="key number" data-value="0">0</button>
+                <button type="button" class="key number" data-value=".">.</button>
+                <button type="submit" class="key equals">=</button>
+
+            </div>
+
+        </form>
+
+    </main>
+
+    <script>
+
+        const expression = document.getElementById("expression");
+        const form = document.getElementById("calculator-form");
+        const history = document.getElementById("history");
+        const answer = document.getElementById("answer");
+
+        function updateDisplay() {
+            history.textContent = expression.value;
+            answer.textContent = expression.value || "0"; }
+
+        function insertValue(value) {
+
+            if (["+", "-", "x", "÷"].includes(value)) {
+                expression.value += " " + value + " ";
+            } else {
+                expression.value += value;
+            }
+
+            updateDisplay();
+
+            expression.focus();
+        }
+
+        function clearDisplay() {
+
+            expression.value = "";
+
+            updateDisplay();
+
+            expression.focus();
+        }
+
+        function backspace() {
+
+            expression.value = expression.value.slice(0, -1);
+
+            updateDisplay();
+
+            expression.focus();
+        }
+
+        function toggleSign() {
+
+            const match = expression.value.match(/(-?\d*\.?\d+)$/);
+
+            if (!match) return;
+
+            const number = match[0];
+
+            const replacement = number.startsWith("-")
+                ? number.slice(1)
+                : "-" + number;
+
+            expression.value =
+                expression.value.slice(0, -number.length) + replacement;
+
+            updateDisplay();
+        }
+
+        document.querySelectorAll(".key").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const value = button.dataset.value;
+                const action = button.dataset.action;
+
+                if (action === "clear") {
+                    clearDisplay();
+                }
+
+                else if (action === "backspace") {
+                    backspace();
+                }
+
+                else if (action === "sign") {
+                    toggleSign();
+                }
+
+                else if (action === "percent") {
+                    alert("Percentage calculations are not supported by your current Python parser yet.");
+                }
+
+                else if (value === ".") {
+                    alert("Decimal calculations are not supported by your current Python parser yet.");
+                }
+
+                else if (value) {
+                    insertValue(value === "×" ? "x" : value);
+                }
+
+            });
+
+        });
+
+        expression.addEventListener("input", updateDisplay);
+
+        document.addEventListener("keydown", event => {
+
+            if (event.key === "Escape") {
+                event.preventDefault();
+                clearDisplay();
+            }
+
+            if (event.key === "Enter" && document.activeElement !== expression) {
+                event.preventDefault();
+                form.requestSubmit();
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
